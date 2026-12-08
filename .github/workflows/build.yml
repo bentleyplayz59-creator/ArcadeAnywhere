@@ -1,0 +1,49 @@
+name: Build Arcade Anywhere
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Add Stardew Valley and SMAPI build references
+        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
+
+      - name: Build the SMAPI DLL
+        run: dotnet build src/ArcadeAnywhere.csproj --configuration Release
+
+      - name: Stage the installable mod with its required root folder
+        shell: bash
+        run: |
+          mkdir -p _artifact/ArcadeAnywhere
+          cp manifest.json _artifact/ArcadeAnywhere/manifest.json
+          cp src/bin/Release/net6.0/BentleyPlayz.ArcadeAnywhere.dll _artifact/ArcadeAnywhere/
+          test -f _artifact/ArcadeAnywhere/manifest.json
+          test -f _artifact/ArcadeAnywhere/BentleyPlayz.ArcadeAnywhere.dll
+          test "$(find _artifact -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 1
+          test "$(find _artifact -mindepth 1 -maxdepth 1 ! -type d | wc -l)" -eq 0
+          echo "Verified artifact root: ArcadeAnywhere/"
+          find _artifact -type f -print
+
+      - name: Upload installable mod folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArcadeAnywhere
+          path: _artifact/
+          if-no-files-found: error
