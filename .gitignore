@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+_artifact/
+.vs/
+*.user
+*.suo
