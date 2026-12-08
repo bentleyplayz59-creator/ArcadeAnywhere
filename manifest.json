@@ -1,0 +1,9 @@
+{
+  "Name": "Arcade Anywhere",
+  "Author": "Bentley Playz",
+  "Version": "1.0.0",
+  "Description": "Adds a Junimo Kart launcher to the vanilla Options menu, letting you play from anywhere in the valley.",
+  "UniqueID": "BentleyPlayz.ArcadeAnywhere",
+  "EntryDll": "BentleyPlayz.ArcadeAnywhere.dll",
+  "MinimumApiVersion": "4.1.10"
+}
