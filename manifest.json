@@ -1,8 +1,8 @@
 {
   "Name": "Arcade Anywhere",
   "Author": "Bentley Playz",
-  "Version": "1.0.0",
-  "Description": "Adds a Play Junimo Kart button directly to Stardew Valley's default vanilla Options tab, letting you launch it from anywhere in the valley.",
+  "Version": "1.1.0",
+  "Description": "Adds an automatic Junimo Kart launcher to Better Game Menu when available, or the vanilla Options menu otherwise.",
   "UniqueID": "BentleyPlayz.ArcadeAnywhere",
   "EntryDll": "BentleyPlayz.ArcadeAnywhere.dll",
   "MinimumApiVersion": "4.1.10"
