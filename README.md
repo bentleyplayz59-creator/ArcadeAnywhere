@@ -19,6 +19,8 @@
 <p align="center">
   <a href="https://github.com/bentleyplayz59-creator/ArcadeAnywhere/releases">📦 All releases</a>
   &nbsp;•&nbsp;
+  <a href="https://discord.gg/g88sJZpdq9">💬 Discord Support Server</a>
+  &nbsp;•&nbsp;
   <a href="https://github.com/bentleyplayz59-creator/ArcadeAnywhere/issues">🐛 Report a bug</a>
   &nbsp;•&nbsp;
   <a href="https://github.com/bentleyplayz59-creator/ArcadeAnywhere">💻 Source code</a>
@@ -114,7 +116,7 @@ Arcade Anywhere adds its own button to the vanilla inventory page. It does not d
 - **The launcher does not open:** Install the latest release and include your SMAPI log when reporting the issue.
 - **A game does not launch:** Load a save first and make sure another minigame or in-game event is not already active.
 
-When reporting a problem, include your platform, Stardew Valley version, SMAPI version, and [SMAPI log](https://smapi.io/log).
+Need help with installation or gameplay? Join the [Arcade Anywhere Discord Support Server](https://discord.gg/g88sJZpdq9). You can also report a problem here with your platform, Stardew Valley version, SMAPI version, and [SMAPI log](https://smapi.io/log).
 
 ## 📋 Project information
 
