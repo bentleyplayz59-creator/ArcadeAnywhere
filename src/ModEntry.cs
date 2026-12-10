@@ -1,6 +1,7 @@
 using System;
 using Leclair.Stardew.BetterGameMenu;
 using StardewModdingAPI;
+using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Minigames;
 
