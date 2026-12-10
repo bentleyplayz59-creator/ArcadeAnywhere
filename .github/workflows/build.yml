@@ -3,12 +3,14 @@ name: Build Arcade Anywhere
 on:
   push:
     branches: [main]
+    tags:
+      - "v*"
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -47,3 +49,28 @@ jobs:
           name: ArcadeAnywhere
           path: _artifact/
           if-no-files-found: error
+
+      - name: Create release ZIP with the mod folder at archive root
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          VERSION="$(jq -r '.Version' manifest.json)"
+          cd _artifact
+          zip -r "../ArcadeAnywhere-${VERSION}.zip" ArcadeAnywhere
+          cd ..
+          unzip -l "ArcadeAnywhere-${VERSION}.zip"
+          unzip -Z1 "ArcadeAnywhere-${VERSION}.zip" | grep -q '^ArcadeAnywhere/manifest.json$'
+          unzip -Z1 "ArcadeAnywhere-${VERSION}.zip" | grep -q '^ArcadeAnywhere/BentleyPlayz.ArcadeAnywhere.dll$'
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Arcade Anywhere ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          make_latest: true
+          files: ArcadeAnywhere-*.zip
+          fail_on_unmatched_files: true
