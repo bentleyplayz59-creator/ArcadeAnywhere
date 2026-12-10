@@ -1,10 +1,8 @@
 using System;
 using HarmonyLib;
-using Leclair.Stardew.BetterGameMenu;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
-using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.BellsAndWhistles;
 using StardewValley.Menus;
@@ -14,11 +12,7 @@ namespace BentleyPlayz.ArcadeAnywhere;
 
 internal sealed class ModEntry : Mod
 {
-    private const string BetterGameMenuId = "leclair.bettergamemenu";
-    private const string ArcadeTabId = "BentleyPlayz.ArcadeAnywhere";
     private const string VanillaArcadeTabName = "bentleyplayz_arcade";
-    private IBetterGameMenuApi? betterGameMenuApi;
-    private bool betterGameMenuTabRegistered;
     private static ModEntry? Instance { get; set; }
 
     public override void Entry(IModHelper helper)
@@ -26,54 +20,7 @@ internal sealed class ModEntry : Mod
         Instance = this;
         var harmony = new Harmony(this.ModManifest.UniqueID);
         harmony.PatchAll();
-        helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
         this.Monitor.Log("Arcade Anywhere loaded. The main game menu will contain one Arcade button opening both vanilla arcade games.", LogLevel.Info);
-    }
-
-    private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
-    {
-        if (!this.Helper.ModRegistry.IsLoaded(BetterGameMenuId))
-        {
-            this.Monitor.Log("Better Game Menu isn't loaded; the vanilla game-menu button will be used.", LogLevel.Info);
-            return;
-        }
-
-        try
-        {
-            this.betterGameMenuApi = this.Helper.ModRegistry.GetApi<IBetterGameMenuApi>(BetterGameMenuId);
-            if (this.betterGameMenuApi is null)
-            {
-                this.Monitor.Log("Better Game Menu API isn't available; the vanilla game-menu button will be used.", LogLevel.Warn);
-                return;
-            }
-
-            this.betterGameMenuApi.RegisterTab(
-                id: ArcadeTabId,
-                order: 180,
-                getDisplayName: () => "Arcade Anywhere",
-                getIcon: () => (
-                    new IBetterGameMenuApi.DrawDelegate((batch, bounds) =>
-                        SpriteText.drawString(batch, "A", bounds.X + 4, bounds.Y + 2)),
-                    false
-                ),
-                priority: 100,
-                getPageInstance: menu => this.CreateLauncherPage(menu.xPositionOnScreen, menu.yPositionOnScreen, menu.width, menu.height)
-            );
-
-            this.betterGameMenuTabRegistered = true;
-            this.Monitor.Log("Registered Arcade Anywhere as a top-level game-menu tab.", LogLevel.Info);
-        }
-        catch (Exception ex)
-        {
-            this.betterGameMenuApi = null;
-            this.betterGameMenuTabRegistered = false;
-            this.Monitor.Log($"Couldn't register with Better Game Menu; the vanilla game-menu button will be used. {ex}", LogLevel.Warn);
-        }
-    }
-
-    private ArcadeLauncherPage CreateLauncherPage(int x, int y, int width, int height)
-    {
-        return new ArcadeLauncherPage(x, y, width, height, this.LaunchJunimoKart, this.LaunchPrairieKing);
     }
 
     private void LaunchJunimoKart()
