@@ -2,12 +2,14 @@
 
 **Arcade Anywhere** is a standalone SMAPI mod by Bentley Playz.
 
-On the vanilla inventory/player menu, it adds a clearly labeled **Play Arcade** button. Selecting that button opens a separate launcher with both vanilla arcade games:
+On the vanilla inventory/player page, it injects a **Play Arcade** clickable component into the page's clickable-component list when the menu opens. SMAPI's `MenuChanged`, `RenderedActiveMenu`, and `ButtonPressed` events handle component setup, drawing, and activation. This uses no Harmony patches and does not involve the Settings or Options pages.
+
+Selecting **Play Arcade** opens a separate launcher with both vanilla arcade games:
 
 - **Junimo Kart** (Progress Mode)
 - **Journey of the Prairie King**
 
-The button is drawn only on the inventory/player tab. It does not use the Settings or Options pages, add a Better Game Menu tab, replace the vanilla pause menu, patch game methods, or use Harmony.
+The button is registered with the inventory page's clickable components for native component navigation, including gamepad snapping.
 
 ## Requirements
 

@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -10,93 +11,103 @@ namespace BentleyPlayz.ArcadeAnywhere;
 
 internal sealed class ModEntry : Mod
 {
-    private bool isPlayArcadeHovered;
+    private const int PlayArcadeButtonId = 987654;
+    private ClickableTextureComponent? playArcadeButton;
 
     public override void Entry(IModHelper helper)
     {
+        helper.Events.Display.MenuChanged += this.OnMenuChanged;
         helper.Events.Display.RenderedActiveMenu += this.OnRenderedActiveMenu;
-        helper.Events.Input.CursorMoved += this.OnCursorMoved;
         helper.Events.Input.ButtonPressed += this.OnButtonPressed;
 
         this.Monitor.Log(
-            "Arcade Anywhere loaded. The Play Arcade button appears on the vanilla inventory menu.",
+            "Arcade Anywhere loaded. Play Arcade is injected into the vanilla inventory page without Harmony.",
             LogLevel.Info
         );
     }
 
-    private Rectangle GetPlayArcadeBounds(GameMenu menu)
+    private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
     {
-        int buttonWidth = System.Math.Min(260, System.Math.Max(190, menu.width / 5));
-        int buttonHeight = 64;
-        return new Rectangle(
-            menu.xPositionOnScreen + menu.width - buttonWidth - 36,
-            menu.yPositionOnScreen + menu.height - buttonHeight - 28,
-            buttonWidth,
-            buttonHeight
-        );
-    }
+        this.playArcadeButton = null;
 
-    private bool IsInventoryMenu(GameMenu menu)
-    {
-        // The first vanilla GameMenu tab is the inventory/player page.
-        return menu.currentTab == 0;
+        if (e.NewMenu is not GameMenu gameMenu)
+            return;
+
+        InventoryPage? inventoryPage = gameMenu.pages.OfType<InventoryPage>().FirstOrDefault();
+        if (inventoryPage is null)
+            return;
+
+        ClickableComponent? organizeButton = inventoryPage.organizeButton;
+        ClickableComponent? trashCan = inventoryPage.trashCan;
+
+        int x = organizeButton?.bounds.X
+            ?? (inventoryPage.xPositionOnScreen + inventoryPage.width - 80);
+        int y = organizeButton is not null
+            ? organizeButton.bounds.Y + organizeButton.bounds.Height + 16
+            : inventoryPage.yPositionOnScreen + 100;
+
+        this.playArcadeButton = new ClickableTextureComponent(
+            name: "PlayArcade",
+            bounds: new Rectangle(x, y, 64, 64),
+            label: null,
+            hoverText: "Play Arcade",
+            texture: Game1.mouseCursors,
+            sourceRect: new Rectangle(162, 440, 16, 16),
+            scale: 4f
+        )
+        {
+            myID = PlayArcadeButtonId,
+            upNeighborID = organizeButton?.myID ?? ClickableComponent.SNAP_AUTOMATIC,
+            downNeighborID = trashCan?.myID ?? ClickableComponent.SNAP_AUTOMATIC,
+            leftNeighborID = ClickableComponent.SNAP_AUTOMATIC,
+            rightNeighborID = ClickableComponent.SNAP_AUTOMATIC
+        };
+
+        inventoryPage.allClickableComponents?.Add(this.playArcadeButton);
     }
 
     private void OnRenderedActiveMenu(object? sender, RenderedActiveMenuEventArgs e)
     {
-        if (Game1.activeClickableMenu is not GameMenu menu || !this.IsInventoryMenu(menu))
-            return;
-
-        Rectangle bounds = this.GetPlayArcadeBounds(menu);
-        IClickableMenu.drawTextureBox(
-            e.SpriteBatch,
-            bounds.X,
-            bounds.Y,
-            bounds.Width,
-            bounds.Height,
-            this.isPlayArcadeHovered ? Color.Wheat : Color.White
-        );
-        SpriteText.drawString(
-            e.SpriteBatch,
-            "Play Arcade",
-            bounds.X + 24,
-            bounds.Y + 18
-        );
-        menu.drawMouse(e.SpriteBatch);
-    }
-
-    private void OnCursorMoved(object? sender, CursorMovedEventArgs e)
-    {
-        if (Game1.activeClickableMenu is not GameMenu menu || !this.IsInventoryMenu(menu))
+        if (this.playArcadeButton is null
+            || Game1.activeClickableMenu is not GameMenu gameMenu
+            || gameMenu.GetCurrentPage() is not InventoryPage)
         {
-            this.isPlayArcadeHovered = false;
             return;
         }
 
-        Point cursor = e.NewPosition.GetScaledScreenPixels().ToPoint();
-        this.isPlayArcadeHovered = this.GetPlayArcadeBounds(menu).Contains(cursor);
+        this.playArcadeButton.draw(e.SpriteBatch);
+
+        if (this.playArcadeButton.containsPoint(Game1.getMouseX(true), Game1.getMouseY(true)))
+        {
+            IClickableMenu.drawHoverText(e.SpriteBatch, this.playArcadeButton.hoverText, Game1.smallFont);
+        }
+
+        gameMenu.drawMouse(e.SpriteBatch);
     }
 
     private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
     {
-        if ((e.Button != SButton.MouseLeft && e.Button != SButton.ControllerA)
-            || Game1.activeClickableMenu is not GameMenu menu
-            || !this.IsInventoryMenu(menu))
+        if (this.playArcadeButton is null
+            || (e.Button != SButton.MouseLeft && e.Button != SButton.ControllerA)
+            || Game1.activeClickableMenu is not GameMenu gameMenu
+            || gameMenu.GetCurrentPage() is not InventoryPage)
         {
             return;
         }
 
-        Point cursor = e.Cursor.GetScaledScreenPixels().ToPoint();
-        if (!this.GetPlayArcadeBounds(menu).Contains(cursor))
+        Vector2 cursor = e.Cursor.GetScaledScreenPixels();
+        if (!this.playArcadeButton.containsPoint((int)cursor.X, (int)cursor.Y))
             return;
 
         this.Helper.Input.Suppress(e.Button);
-        Game1.playSound("smallSelect");
+        Game1.playSound("bigSelect");
+
+        this.playArcadeButton = null;
         Game1.activeClickableMenu = new ArcadeLauncherPage(
-            menu.xPositionOnScreen,
-            menu.yPositionOnScreen,
-            menu.width,
-            menu.height,
+            gameMenu.xPositionOnScreen,
+            gameMenu.yPositionOnScreen,
+            gameMenu.width,
+            gameMenu.height,
             this.LaunchJunimoKart,
             this.LaunchPrairieKing
         );
@@ -104,18 +115,12 @@ internal sealed class ModEntry : Mod
 
     private void LaunchJunimoKart()
     {
-        this.LaunchArcadeGame(
-            () => new MineCart(0, MineCart.progressMode),
-            "Junimo Kart"
-        );
+        this.LaunchArcadeGame(() => new MineCart(0, MineCart.progressMode), "Junimo Kart");
     }
 
     private void LaunchPrairieKing()
     {
-        this.LaunchArcadeGame(
-            () => new AbigailGame(),
-            "Journey of the Prairie King"
-        );
+        this.LaunchArcadeGame(() => new AbigailGame(), "Journey of the Prairie King");
     }
 
     private void LaunchArcadeGame(System.Func<IMinigame> createGame, string gameName)
