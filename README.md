@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://nightly.link/bentleyplayz59-creator/ArcadeAnywhere/workflows/build/main/ArcadeAnywhere.zip"><img src="https://img.shields.io/badge/DOWNLOAD-Latest%20Build-16A34A?style=for-the-badge&logo=githubactions" alt="Download latest successful build artifact" /></a>
   <strong>Two classic arcade games. One convenient launcher. Right inside your inventory.</strong>
 </p>
 
