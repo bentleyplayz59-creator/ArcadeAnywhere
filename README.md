@@ -2,23 +2,17 @@
 
 **Arcade Anywhere** is a standalone SMAPI mod by Bentley Playz.
 
-It adds one **Arcade Anywhere** entry to the in-game pause menu. Selecting it opens a separate launcher page with both vanilla arcade games:
+On the vanilla inventory/player menu, it adds a clearly labeled **Play Arcade** button. Selecting that button opens a separate launcher with both vanilla arcade games:
 
 - **Junimo Kart** (Progress Mode)
 - **Journey of the Prairie King**
 
-## Menu integration
-
-- If **Better Game Menu** is installed and its API is available, Arcade Anywhere registers a top-level tab through the public `RegisterTab` API.
-- Otherwise, Arcade Anywhere draws its button over the existing vanilla `GameMenu` using SMAPI's `RenderedActiveMenu` event.
-- The vanilla button uses SMAPI's `CursorMoved` and `ButtonPressed` input events and suppresses the click when selected. It does not replace the vanilla pause menu, patch game methods, or use Harmony.
-- Better Game Menu is optional. Its DLL is not bundled or hard-referenced.
+The button is drawn only on the inventory/player tab. It does not use the Settings or Options pages, add a Better Game Menu tab, replace the vanilla pause menu, patch game methods, or use Harmony.
 
 ## Requirements
 
 - Stardew Valley 1.6
 - SMAPI 4.1.10 or later
-- Better Game Menu is optional.
 
 ## Build and artifact layout
 

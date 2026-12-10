@@ -1,5 +1,3 @@
-using System;
-using Leclair.Stardew.BetterGameMenu;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -7,132 +5,89 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
 using StardewValley.Minigames;
-using StardewValley.BellsAndWhistles;
 
 namespace BentleyPlayz.ArcadeAnywhere;
 
 internal sealed class ModEntry : Mod
 {
-    private const string BetterGameMenuId = "leclair.bettergamemenu";
-    private const string ArcadeTabId = "BentleyPlayz.ArcadeAnywhere";
-    private IBetterGameMenuApi? betterGameMenuApi;
-    private bool isArcadeButtonHovered;
+    private bool isPlayArcadeHovered;
 
     public override void Entry(IModHelper helper)
     {
-        helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
         helper.Events.Display.RenderedActiveMenu += this.OnRenderedActiveMenu;
         helper.Events.Input.CursorMoved += this.OnCursorMoved;
         helper.Events.Input.ButtonPressed += this.OnButtonPressed;
 
         this.Monitor.Log(
-            "Arcade Anywhere loaded. It will register with Better Game Menu when available and use an event-drawn button in the vanilla pause menu otherwise.",
+            "Arcade Anywhere loaded. The Play Arcade button appears on the vanilla inventory menu.",
             LogLevel.Info
         );
     }
 
-    private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
+    private Rectangle GetPlayArcadeBounds(GameMenu menu)
     {
-        this.betterGameMenuApi = this.Helper.ModRegistry.GetApi<IBetterGameMenuApi>(BetterGameMenuId);
-        if (this.betterGameMenuApi is null)
-        {
-            this.Monitor.Log("Better Game Menu was not detected. Arcade Anywhere will use the vanilla pause-menu integration.", LogLevel.Info);
-            return;
-        }
-
-        this.betterGameMenuApi.RegisterTab(
-            ArcadeTabId,
-            170,
-            () => "Arcade Anywhere",
-            () => (
-                (batch, bounds) => SpriteText.drawString(
-                    batch,
-                    "A",
-                    bounds.X + 16,
-                    bounds.Y + 12
-                ),
-                true
-            ),
-            100,
-            container => new ArcadeLauncherPage(
-                container.xPositionOnScreen,
-                container.yPositionOnScreen,
-                container.width,
-                container.height,
-                this.LaunchJunimoKart,
-                this.LaunchPrairieKing
-            )
+        int buttonWidth = System.Math.Min(260, System.Math.Max(190, menu.width / 5));
+        int buttonHeight = 64;
+        return new Rectangle(
+            menu.xPositionOnScreen + menu.width - buttonWidth - 36,
+            menu.yPositionOnScreen + menu.height - buttonHeight - 28,
+            buttonWidth,
+            buttonHeight
         );
-
-        this.Monitor.Log("Registered the Arcade Anywhere tab with Better Game Menu.", LogLevel.Info);
     }
 
-    private Rectangle GetArcadeButtonBounds(GameMenu menu)
+    private bool IsInventoryMenu(GameMenu menu)
     {
-        return new Rectangle(
-            menu.xPositionOnScreen + menu.width - 64,
-            menu.yPositionOnScreen + IClickableMenu.tabYPositionRelativeToMenuY + 64,
-            64,
-            64
-        );
+        // The first vanilla GameMenu tab is the inventory/player page.
+        return menu.currentTab == 0;
     }
 
     private void OnRenderedActiveMenu(object? sender, RenderedActiveMenuEventArgs e)
     {
-        if (this.betterGameMenuApi is not null || Game1.activeClickableMenu is not GameMenu menu)
+        if (Game1.activeClickableMenu is not GameMenu menu || !this.IsInventoryMenu(menu))
             return;
 
-        Rectangle bounds = this.GetArcadeButtonBounds(menu);
+        Rectangle bounds = this.GetPlayArcadeBounds(menu);
         IClickableMenu.drawTextureBox(
             e.SpriteBatch,
             bounds.X,
             bounds.Y,
             bounds.Width,
             bounds.Height,
-            this.isArcadeButtonHovered ? Color.Wheat : Color.White
+            this.isPlayArcadeHovered ? Color.Wheat : Color.White
         );
-        SpriteText.drawString(e.SpriteBatch, "A", bounds.X + 20, bounds.Y + 12);
-
-        if (this.isArcadeButtonHovered)
-        {
-            Rectangle tooltip = new Rectangle(bounds.X - 58, bounds.Bottom + 4, 180, 48);
-            IClickableMenu.drawTextureBox(
-                e.SpriteBatch,
-                tooltip.X,
-                tooltip.Y,
-                tooltip.Width,
-                tooltip.Height,
-                Color.White
-            );
-            SpriteText.drawString(e.SpriteBatch, "Arcade Anywhere", tooltip.X + 10, tooltip.Y + 10);
-        }
-
+        SpriteText.drawString(
+            e.SpriteBatch,
+            "Play Arcade",
+            bounds.X + 24,
+            bounds.Y + 18
+        );
         menu.drawMouse(e.SpriteBatch);
     }
 
     private void OnCursorMoved(object? sender, CursorMovedEventArgs e)
     {
-        if (this.betterGameMenuApi is not null || Game1.activeClickableMenu is not GameMenu menu)
+        if (Game1.activeClickableMenu is not GameMenu menu || !this.IsInventoryMenu(menu))
         {
-            this.isArcadeButtonHovered = false;
+            this.isPlayArcadeHovered = false;
             return;
         }
 
         Point cursor = e.NewPosition.GetScaledScreenPixels().ToPoint();
-        this.isArcadeButtonHovered = this.GetArcadeButtonBounds(menu).Contains(cursor);
+        this.isPlayArcadeHovered = this.GetPlayArcadeBounds(menu).Contains(cursor);
     }
 
     private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
     {
-        if (this.betterGameMenuApi is not null
-            || (e.Button != SButton.MouseLeft && e.Button != SButton.ControllerA)
-            || Game1.activeClickableMenu is not GameMenu menu)
+        if ((e.Button != SButton.MouseLeft && e.Button != SButton.ControllerA)
+            || Game1.activeClickableMenu is not GameMenu menu
+            || !this.IsInventoryMenu(menu))
         {
             return;
         }
 
         Point cursor = e.Cursor.GetScaledScreenPixels().ToPoint();
-        if (!this.GetArcadeButtonBounds(menu).Contains(cursor))
+        if (!this.GetPlayArcadeBounds(menu).Contains(cursor))
             return;
 
         this.Helper.Input.Suppress(e.Button);
@@ -163,7 +118,7 @@ internal sealed class ModEntry : Mod
         );
     }
 
-    private void LaunchArcadeGame(Func<IMinigame> createGame, string gameName)
+    private void LaunchArcadeGame(System.Func<IMinigame> createGame, string gameName)
     {
         if (!Context.IsWorldReady)
         {
@@ -184,7 +139,7 @@ internal sealed class ModEntry : Mod
             Game1.currentMinigame = minigame;
             this.Monitor.Log($"Launching vanilla {gameName}.", LogLevel.Info);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
             this.Monitor.Log($"Couldn't launch {gameName}: {ex}", LogLevel.Error);
         }

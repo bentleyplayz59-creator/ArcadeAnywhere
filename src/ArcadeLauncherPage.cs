@@ -15,8 +15,14 @@ internal sealed class ArcadeLauncherPage : IClickableMenu
     private bool hoveringJunimoKart;
     private bool hoveringPrairieKing;
 
-    public ArcadeLauncherPage(int x, int y, int width, int height, System.Action launchJunimoKart, System.Action launchPrairieKing)
-        : base(x, y, width, height, true)
+    public ArcadeLauncherPage(
+        int x,
+        int y,
+        int width,
+        int height,
+        System.Action launchJunimoKart,
+        System.Action launchPrairieKing
+    ) : base(x, y, width, height, true)
     {
         this.launchJunimoKart = launchJunimoKart;
         this.launchPrairieKing = launchPrairieKing;
@@ -25,12 +31,15 @@ internal sealed class ArcadeLauncherPage : IClickableMenu
 
     private void RepositionButtons()
     {
-        int buttonWidth = System.Math.Min(480, System.Math.Max(240, this.width - 96));
-        const int buttonHeight = 76;
+        int buttonWidth = System.Math.Min(520, System.Math.Max(220, this.width - 80));
+        const int buttonHeight = 84;
         int left = this.xPositionOnScreen + (this.width - buttonWidth) / 2;
         int centerY = this.yPositionOnScreen + this.height / 2;
-        this.junimoKartBounds = new Rectangle(left, centerY - buttonHeight - 12, buttonWidth, buttonHeight);
-        this.prairieKingBounds = new Rectangle(left, centerY + 12, buttonWidth, buttonHeight);
+        int totalHeight = buttonHeight * 2 + 28;
+        int top = centerY - totalHeight / 2;
+
+        this.junimoKartBounds = new Rectangle(left, top, buttonWidth, buttonHeight);
+        this.prairieKingBounds = new Rectangle(left, top + buttonHeight + 28, buttonWidth, buttonHeight);
     }
 
     public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds)
@@ -70,15 +79,35 @@ internal sealed class ArcadeLauncherPage : IClickableMenu
     public override void draw(SpriteBatch b)
     {
         IClickableMenu.drawTextureBox(b, this.xPositionOnScreen, this.yPositionOnScreen, this.width, this.height, Color.White);
-        SpriteText.drawString(b, "ARCADE ANYWHERE", this.xPositionOnScreen + 48, this.yPositionOnScreen + 64);
+        SpriteText.drawString(b, "PLAY ARCADE", this.xPositionOnScreen + 48, this.yPositionOnScreen + 48);
+        SpriteText.drawString(b, "Choose a game", this.xPositionOnScreen + 48, this.yPositionOnScreen + 92);
 
-        IClickableMenu.drawTextureBox(b, this.junimoKartBounds.X, this.junimoKartBounds.Y, this.junimoKartBounds.Width, this.junimoKartBounds.Height, this.hoveringJunimoKart ? Color.Wheat : Color.White);
-        SpriteText.drawString(b, "Junimo Kart", this.junimoKartBounds.X + 32, this.junimoKartBounds.Y + 26);
+        IClickableMenu.drawTextureBox(
+            b,
+            this.junimoKartBounds.X,
+            this.junimoKartBounds.Y,
+            this.junimoKartBounds.Width,
+            this.junimoKartBounds.Height,
+            this.hoveringJunimoKart ? Color.Wheat : Color.White
+        );
+        SpriteText.drawString(b, "Junimo Kart", this.junimoKartBounds.X + 32, this.junimoKartBounds.Y + 30);
 
-        IClickableMenu.drawTextureBox(b, this.prairieKingBounds.X, this.prairieKingBounds.Y, this.prairieKingBounds.Width, this.prairieKingBounds.Height, this.hoveringPrairieKing ? Color.Wheat : Color.White);
-        SpriteText.drawString(b, "Journey of the Prairie King", this.prairieKingBounds.X + 32, this.prairieKingBounds.Y + 26);
+        IClickableMenu.drawTextureBox(
+            b,
+            this.prairieKingBounds.X,
+            this.prairieKingBounds.Y,
+            this.prairieKingBounds.Width,
+            this.prairieKingBounds.Height,
+            this.hoveringPrairieKing ? Color.Wheat : Color.White
+        );
+        SpriteText.drawString(
+            b,
+            "Journey of the Prairie King",
+            this.prairieKingBounds.X + 32,
+            this.prairieKingBounds.Y + 30
+        );
 
         base.draw(b);
-        drawMouse(b);
+        this.drawMouse(b);
     }
 }
