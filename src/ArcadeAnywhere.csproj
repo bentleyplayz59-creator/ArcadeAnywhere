@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>BentleyPlayz.ArcadeAnywhere</AssemblyName>
     <RootNamespace>BentleyPlayz.ArcadeAnywhere</RootNamespace>
-    <Version>1.2.6</Version>
+    <Version>1.2.7</Version>
     <TargetFramework>net6.0</TargetFramework>
     <LangVersion>10.0</LangVersion>
     <Nullable>enable</Nullable>

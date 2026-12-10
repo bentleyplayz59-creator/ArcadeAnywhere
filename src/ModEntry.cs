@@ -40,8 +40,6 @@ internal sealed class ModEntry : Mod
         ClickableComponent? organizeButton = inventoryPage.organizeButton;
         ClickableComponent? trashCan = inventoryPage.trashCan;
 
-        // Keep the arcade control away from the organize icon. Anchor it beside the
-        // lower inventory controls instead of reusing the organize button's position.
         int buttonWidth = 132;
         int buttonHeight = 64;
         int x = trashCan is not null
@@ -88,7 +86,6 @@ internal sealed class ModEntry : Mod
             Color.White
         );
 
-        // A custom arcade label replaces the reused organize-items sprite entirely.
         e.SpriteBatch.Draw(
             Game1.staminaRect,
             new Rectangle(bounds.X + 8, bounds.Y + 8, bounds.Width - 16, bounds.Height - 16),
@@ -115,9 +112,7 @@ internal sealed class ModEntry : Mod
         );
 
         if (bounds.Contains(Game1.getMouseX(true), Game1.getMouseY(true)))
-        {
             IClickableMenu.drawHoverText(e.SpriteBatch, "Play Arcade", Game1.smallFont);
-        }
 
         gameMenu.drawMouse(e.SpriteBatch);
     }
@@ -125,15 +120,19 @@ internal sealed class ModEntry : Mod
     private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
     {
         if (this.playArcadeButton is null
-            || (e.Button != SButton.MouseLeft && e.Button != SButton.ControllerA)
+            || e.Button != SButton.MouseLeft && e.Button != SButton.ControllerA
             || Game1.activeClickableMenu is not GameMenu gameMenu
             || gameMenu.GetCurrentPage() is not InventoryPage)
         {
             return;
         }
 
-        Vector2 cursor = e.Cursor.GetScaledScreenPixels();
-        if (!this.playArcadeButton.containsPoint((int)cursor.X, (int)cursor.Y))
+        // Use the same game-scaled coordinate system as the rendered hover test.
+        // SMAPI's cursor conversion can differ from Stardew's UI coordinates on Android.
+        int cursorX = Game1.getMouseX(true);
+        int cursorY = Game1.getMouseY(true);
+
+        if (!this.playArcadeButton.containsPoint(cursorX, cursorY))
             return;
 
         this.Helper.Input.Suppress(e.Button);
