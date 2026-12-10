@@ -2,28 +2,27 @@
 
 **Arcade Anywhere** is a standalone SMAPI mod by Bentley Playz.
 
-It adds one **Arcade Anywhere** button to the main in-game pause menu. Selecting it opens a separate launcher page with both vanilla arcade games:
+It adds one **Arcade Anywhere** entry to the in-game pause menu. Selecting it opens a separate launcher page with both vanilla arcade games:
 
 - **Junimo Kart**
 - **Journey of the Prairie King**
 
-## Menu behavior
+## Menu integration
 
-- With **Better Game Menu** installed, Arcade Anywhere registers as a top-level tab through its public API.
-- Without Better Game Menu, a Harmony patch adds an Arcade Anywhere button to the vanilla pause-menu tab row. It is not placed inside the Options page.
-- Selecting Arcade Anywhere opens a dedicated submenu containing both arcade machines.
-- Each game launches its existing vanilla minigame implementation.
+- If **Better Game Menu** is installed and its API is available, Arcade Anywhere registers a top-level tab through the public `RegisterTab` API.
+- Otherwise, Arcade Anywhere detects the vanilla `GameMenu` and replaces that instance with a compatible subclass that adds an Arcade Anywhere button to the existing top-level tab row.
+- The vanilla integration uses SMAPI's update event and normal menu inheritance. It does not use Harmony or patch game methods.
 - Better Game Menu is optional. Its DLL is not bundled or hard-referenced.
 
 ## Requirements
 
 - Stardew Valley 1.6
 - SMAPI 4.1.10 or later
-- Better Game Menu is optional and is not supported on Android; Android uses the vanilla pause-menu button.
+- Better Game Menu is optional.
 
 ## Build
 
-The GitHub Actions workflow builds the DLL from source with .NET 6 and the SMAPI ModBuildConfig package. The installable artifact contains exactly one top-level ArcadeAnywhere folder with manifest.json and the compiled DLL inside.
+The GitHub Actions workflow builds the DLL from source with .NET 6 and the SMAPI ModBuildConfig package. The installable artifact contains exactly one top-level `ArcadeAnywhere` folder with `manifest.json` and the compiled DLL inside.
 
 ## Project
 

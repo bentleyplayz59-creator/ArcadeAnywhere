@@ -1,26 +1,78 @@
 using System;
-using HarmonyLib;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+using Leclair.Stardew.BetterGameMenu;
 using StardewModdingAPI;
 using StardewValley;
-using StardewValley.BellsAndWhistles;
-using StardewValley.Menus;
 using StardewValley.Minigames;
 
 namespace BentleyPlayz.ArcadeAnywhere;
 
 internal sealed class ModEntry : Mod
 {
-    private const string VanillaArcadeTabName = "bentleyplayz_arcade";
-    private static ModEntry? Instance { get; set; }
+    private const string BetterGameMenuId = "leclair.bettergamemenu";
+    private const string ArcadeTabId = "BentleyPlayz.ArcadeAnywhere";
+    private IBetterGameMenuApi? betterGameMenuApi;
 
     public override void Entry(IModHelper helper)
     {
-        Instance = this;
-        var harmony = new Harmony(this.ModManifest.UniqueID);
-        harmony.PatchAll();
-        this.Monitor.Log("Arcade Anywhere loaded. The main game menu will contain one Arcade button opening both vanilla arcade games.", LogLevel.Info);
+        helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
+        helper.Events.GameLoop.UpdateTicked += (_, _) => this.InjectVanillaMenu();
+
+        this.Monitor.Log(
+            "Arcade Anywhere loaded. It will register with Better Game Menu when available and use the vanilla pause menu otherwise.",
+            LogLevel.Info
+        );
+    }
+
+    private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
+    {
+        this.betterGameMenuApi = this.Helper.ModRegistry.GetApi<IBetterGameMenuApi>(BetterGameMenuId);
+        if (this.betterGameMenuApi is null)
+        {
+            this.Monitor.Log("Better Game Menu was not detected. Arcade Anywhere will use the vanilla pause-menu integration.", LogLevel.Info);
+            return;
+        }
+
+        this.betterGameMenuApi.RegisterTab(
+            ArcadeTabId,
+            170,
+            () => "Arcade Anywhere",
+            () => (
+                (batch, bounds) => StardewValley.BellsAndWhistles.SpriteText.drawString(
+                    batch,
+                    "A",
+                    bounds.X + 16,
+                    bounds.Y + 12
+                ),
+                true
+            ),
+            100,
+            container => new ArcadeLauncherPage(
+                container.xPositionOnScreen,
+                container.yPositionOnScreen,
+                container.width,
+                container.height,
+                this.LaunchJunimoKart,
+                this.LaunchPrairieKing
+            )
+        );
+
+        this.Monitor.Log("Registered the Arcade Anywhere tab with Better Game Menu.", LogLevel.Info);
+    }
+
+    private void InjectVanillaMenu()
+    {
+        if (this.betterGameMenuApi is not null)
+            return;
+
+        if (Game1.activeClickableMenu is not GameMenu menu || menu.GetType() != typeof(GameMenu))
+            return;
+
+        Game1.activeClickableMenu = new VanillaArcadeGameMenu(
+            menu.currentTab,
+            this.LaunchJunimoKart,
+            this.LaunchPrairieKing
+        );
+        this.Monitor.Log("Added Arcade Anywhere to the vanilla pause menu.", LogLevel.Trace);
     }
 
     private void LaunchJunimoKart()
@@ -56,85 +108,6 @@ internal sealed class ModEntry : Mod
         catch (Exception ex)
         {
             this.Monitor.Log($"Couldn't launch {gameName}: {ex}", LogLevel.Error);
-        }
-    }
-
-    internal static void AddVanillaArcadeButton(GameMenu menu)
-    {
-        if (menu.tabs.Exists(tab => tab.name == VanillaArcadeTabName))
-            return;
-
-        var bounds = new Rectangle(
-            menu.xPositionOnScreen + 576,
-            menu.yPositionOnScreen + IClickableMenu.tabYPositionRelativeToMenuY + 64,
-            64,
-            64
-        );
-
-        var button = new ClickableComponent(bounds, VanillaArcadeTabName, "Arcade Anywhere")
-        {
-            myID = 12348,
-            downNeighborID = 0,
-            leftNeighborID = 12347,
-            tryDefaultIfNoDownNeighborExists = true,
-            fullyImmutable = true
-        };
-
-        menu.tabs.Add(button);
-        menu.allClickableComponents.Add(button);
-    }
-
-    internal static void DrawVanillaArcadeButton(GameMenu menu, SpriteBatch batch)
-    {
-        if (menu.invisible)
-            return;
-
-        var button = menu.tabs.Find(tab => tab.name == VanillaArcadeTabName);
-        if (button is not null)
-            SpriteText.drawString(batch, "A", button.bounds.X + 20, button.bounds.Y + 12);
-    }
-
-    internal static bool HandleVanillaArcadeClick(GameMenu menu, int x, int y, bool playSound)
-    {
-        if (menu.invisible)
-            return false;
-
-        var button = menu.tabs.Find(tab => tab.name == VanillaArcadeTabName);
-        if (button is null || !button.containsPoint(x, y))
-            return false;
-
-        if (playSound)
-            Game1.playSound("smallSelect");
-
-        Game1.activeClickableMenu = new ArcadeLauncherPage(
-            menu.xPositionOnScreen,
-            menu.yPositionOnScreen,
-            menu.width,
-            menu.height,
-            () => Instance?.LaunchJunimoKart(),
-            () => Instance?.LaunchPrairieKing()
-        );
-        return true;
-    }
-
-    [HarmonyPatch(typeof(GameMenu), MethodType.Constructor, new Type[] { typeof(bool) })]
-    private static class GameMenuConstructorPatch
-    {
-        private static void Postfix(GameMenu __instance) => AddVanillaArcadeButton(__instance);
-    }
-
-    [HarmonyPatch(typeof(GameMenu), nameof(GameMenu.draw))]
-    private static class GameMenuDrawPatch
-    {
-        private static void Postfix(GameMenu __instance, SpriteBatch b) => DrawVanillaArcadeButton(__instance, b);
-    }
-
-    [HarmonyPatch(typeof(GameMenu), nameof(GameMenu.receiveLeftClick))]
-    private static class GameMenuClickPatch
-    {
-        private static bool Prefix(GameMenu __instance, int x, int y, bool playSound = true)
-        {
-            return !HandleVanillaArcadeClick(__instance, x, y, playSound);
         }
     }
 }
