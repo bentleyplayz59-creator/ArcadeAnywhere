@@ -4,14 +4,14 @@
 
 It adds one **Arcade Anywhere** entry to the in-game pause menu. Selecting it opens a separate launcher page with both vanilla arcade games:
 
-- **Junimo Kart**
+- **Junimo Kart** (Progress Mode)
 - **Journey of the Prairie King**
 
 ## Menu integration
 
 - If **Better Game Menu** is installed and its API is available, Arcade Anywhere registers a top-level tab through the public `RegisterTab` API.
-- Otherwise, Arcade Anywhere detects the vanilla `GameMenu` and replaces that instance with a compatible subclass that adds an Arcade Anywhere button to the existing top-level tab row.
-- The vanilla integration uses SMAPI's update event and normal menu inheritance. It does not use Harmony or patch game methods.
+- Otherwise, Arcade Anywhere draws its button over the existing vanilla `GameMenu` using SMAPI's `RenderedActiveMenu` event.
+- The vanilla button uses SMAPI's `CursorMoved` and `ButtonPressed` input events and suppresses the click when selected. It does not replace the vanilla pause menu, patch game methods, or use Harmony.
 - Better Game Menu is optional. Its DLL is not bundled or hard-referenced.
 
 ## Requirements
@@ -20,9 +20,11 @@ It adds one **Arcade Anywhere** entry to the in-game pause menu. Selecting it op
 - SMAPI 4.1.10 or later
 - Better Game Menu is optional.
 
-## Build
+## Build and artifact layout
 
-The GitHub Actions workflow builds the DLL from source with .NET 6 and the SMAPI ModBuildConfig package. The installable artifact contains exactly one top-level `ArcadeAnywhere` folder with `manifest.json` and the compiled DLL inside.
+GitHub Actions builds the DLL from checked-in source using .NET 6 and the SMAPI ModBuildConfig package.
+
+The workflow stages the installable folder at `_artifact/ArcadeAnywhere/` and uploads the `_artifact/` directory directly with `actions/upload-artifact`. It does not create a ZIP manually and does not upload the bare mod folder. The resulting artifact must contain exactly one top-level `ArcadeAnywhere/` folder with `manifest.json` and the compiled DLL inside.
 
 ## Project
 

@@ -1,9 +1,13 @@
 using System;
 using Leclair.Stardew.BetterGameMenu;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.Menus;
 using StardewValley.Minigames;
+using StardewValley.BellsAndWhistles;
 
 namespace BentleyPlayz.ArcadeAnywhere;
 
@@ -12,14 +16,17 @@ internal sealed class ModEntry : Mod
     private const string BetterGameMenuId = "leclair.bettergamemenu";
     private const string ArcadeTabId = "BentleyPlayz.ArcadeAnywhere";
     private IBetterGameMenuApi? betterGameMenuApi;
+    private bool isArcadeButtonHovered;
 
     public override void Entry(IModHelper helper)
     {
         helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
-        helper.Events.GameLoop.UpdateTicked += (_, _) => this.InjectVanillaMenu();
+        helper.Events.Display.RenderedActiveMenu += this.OnRenderedActiveMenu;
+        helper.Events.Input.CursorMoved += this.OnCursorMoved;
+        helper.Events.Input.ButtonPressed += this.OnButtonPressed;
 
         this.Monitor.Log(
-            "Arcade Anywhere loaded. It will register with Better Game Menu when available and use the vanilla pause menu otherwise.",
+            "Arcade Anywhere loaded. It will register with Better Game Menu when available and use an event-drawn button in the vanilla pause menu otherwise.",
             LogLevel.Info
         );
     }
@@ -38,7 +45,7 @@ internal sealed class ModEntry : Mod
             170,
             () => "Arcade Anywhere",
             () => (
-                (batch, bounds) => StardewValley.BellsAndWhistles.SpriteText.drawString(
+                (batch, bounds) => SpriteText.drawString(
                     batch,
                     "A",
                     bounds.X + 16,
@@ -60,30 +67,100 @@ internal sealed class ModEntry : Mod
         this.Monitor.Log("Registered the Arcade Anywhere tab with Better Game Menu.", LogLevel.Info);
     }
 
-    private void InjectVanillaMenu()
+    private Rectangle GetArcadeButtonBounds(GameMenu menu)
     {
-        if (this.betterGameMenuApi is not null)
+        return new Rectangle(
+            menu.xPositionOnScreen + menu.width - 64,
+            menu.yPositionOnScreen + IClickableMenu.tabYPositionRelativeToMenuY + 64,
+            64,
+            64
+        );
+    }
+
+    private void OnRenderedActiveMenu(object? sender, RenderedActiveMenuEventArgs e)
+    {
+        if (this.betterGameMenuApi is not null || Game1.activeClickableMenu is not GameMenu menu)
             return;
 
-        if (Game1.activeClickableMenu is not GameMenu menu || menu.GetType() != typeof(GameMenu))
+        Rectangle bounds = this.GetArcadeButtonBounds(menu);
+        IClickableMenu.drawTextureBox(
+            e.SpriteBatch,
+            bounds.X,
+            bounds.Y,
+            bounds.Width,
+            bounds.Height,
+            this.isArcadeButtonHovered ? Color.Wheat : Color.White
+        );
+        SpriteText.drawString(e.SpriteBatch, "A", bounds.X + 20, bounds.Y + 12);
+
+        if (this.isArcadeButtonHovered)
+        {
+            Rectangle tooltip = new Rectangle(bounds.X - 58, bounds.Bottom + 4, 180, 48);
+            IClickableMenu.drawTextureBox(
+                e.SpriteBatch,
+                tooltip.X,
+                tooltip.Y,
+                tooltip.Width,
+                tooltip.Height,
+                Color.White
+            );
+            SpriteText.drawString(e.SpriteBatch, "Arcade Anywhere", tooltip.X + 10, tooltip.Y + 10);
+        }
+
+        menu.drawMouse(e.SpriteBatch);
+    }
+
+    private void OnCursorMoved(object? sender, CursorMovedEventArgs e)
+    {
+        if (this.betterGameMenuApi is not null || Game1.activeClickableMenu is not GameMenu menu)
+        {
+            this.isArcadeButtonHovered = false;
+            return;
+        }
+
+        Point cursor = e.NewPosition.GetScaledScreenPixels().ToPoint();
+        this.isArcadeButtonHovered = this.GetArcadeButtonBounds(menu).Contains(cursor);
+    }
+
+    private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
+    {
+        if (this.betterGameMenuApi is not null
+            || (e.Button != SButton.MouseLeft && e.Button != SButton.ControllerA)
+            || Game1.activeClickableMenu is not GameMenu menu)
+        {
+            return;
+        }
+
+        Point cursor = e.Cursor.GetScaledScreenPixels().ToPoint();
+        if (!this.GetArcadeButtonBounds(menu).Contains(cursor))
             return;
 
-        Game1.activeClickableMenu = new VanillaArcadeGameMenu(
-            menu.currentTab,
+        this.Helper.Input.Suppress(e.Button);
+        Game1.playSound("smallSelect");
+        Game1.activeClickableMenu = new ArcadeLauncherPage(
+            menu.xPositionOnScreen,
+            menu.yPositionOnScreen,
+            menu.width,
+            menu.height,
             this.LaunchJunimoKart,
             this.LaunchPrairieKing
         );
-        this.Monitor.Log("Added Arcade Anywhere to the vanilla pause menu.", LogLevel.Trace);
     }
 
     private void LaunchJunimoKart()
     {
-        this.LaunchArcadeGame(() => new MineCart(5, 4), "Junimo Kart");
+        this.LaunchArcadeGame(
+            () => new MineCart(0, MineCart.progressMode),
+            "Junimo Kart"
+        );
     }
 
     private void LaunchPrairieKing()
     {
-        this.LaunchArcadeGame(() => new AbigailGame(false), "Journey of the Prairie King");
+        this.LaunchArcadeGame(
+            () => new AbigailGame(),
+            "Journey of the Prairie King"
+        );
     }
 
     private void LaunchArcadeGame(Func<IMinigame> createGame, string gameName)
@@ -102,8 +179,9 @@ internal sealed class ModEntry : Mod
 
         try
         {
-            Game1.activeClickableMenu = null;
-            Game1.currentMinigame = createGame();
+            IMinigame minigame = createGame();
+            Game1.exitActiveMenu();
+            Game1.currentMinigame = minigame;
             this.Monitor.Log($"Launching vanilla {gameName}.", LogLevel.Info);
         }
         catch (Exception ex)

@@ -1,8 +1,8 @@
 {
   "Name": "Arcade Anywhere",
   "Author": "Bentley Playz",
-  "Version": "1.2.2",
-  "Description": "Adds an Arcade Anywhere tab to Better Game Menu or the vanilla pause menu, opening both vanilla arcade games.",
+  "Version": "1.2.3",
+  "Description": "Adds an Arcade Anywhere tab to Better Game Menu or an event-drawn button to the vanilla pause menu, opening both vanilla arcade games.",
   "UniqueID": "BentleyPlayz.ArcadeAnywhere",
   "EntryDll": "BentleyPlayz.ArcadeAnywhere.dll",
   "MinimumApiVersion": "4.1.10"
