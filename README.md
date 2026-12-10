@@ -2,30 +2,28 @@
 
 **Arcade Anywhere** is a standalone SMAPI mod by Bentley Playz.
 
-It adds a **Play Junimo Kart** launcher to the active game-menu system automatically:
+It adds one **Arcade Anywhere** button to the main in-game pause menu. Selecting it opens a separate launcher page with both vanilla arcade games:
 
-- If **Better Game Menu** is installed, loaded, and its API is available, Arcade Anywhere registers its own tab there.
-- Otherwise, it adds the launcher to the vanilla Options page.
-- The vanilla launcher is disabled when the Better Game Menu tab is registered, preventing duplicate buttons.
-- Better Game Menu is optional. Arcade Anywhere does not require its DLL and does not change the normal vanilla menu when Better Game Menu is unavailable.
-- The Better Game Menu integration uses its public API; the launcher page is created by Better Game Menu as needed.
+- **Junimo Kart**
+- **Journey of the Prairie King**
 
-## Features
+## Menu behavior
 
-- Launches the vanilla Junimo Kart minigame in Progress mode.
-- Uses Stardew Valley's existing minigame implementation.
-- Automatically chooses Better Game Menu or the vanilla Options page without player configuration.
-- Standalone C# SMAPI DLL; Content Patcher is not required.
+- With **Better Game Menu** installed, Arcade Anywhere registers as a top-level tab through its public API.
+- Without Better Game Menu, a Harmony patch adds an Arcade Anywhere button to the vanilla pause-menu tab row. It is not placed inside the Options page.
+- Selecting Arcade Anywhere opens a dedicated submenu containing both arcade machines.
+- Each game launches its existing vanilla minigame implementation.
+- Better Game Menu is optional. Its DLL is not bundled or hard-referenced.
 
 ## Requirements
 
 - Stardew Valley 1.6
 - SMAPI 4.1.10 or later
-- Better Game Menu is optional and is not supported on Android; Android players use the vanilla Options page.
+- Better Game Menu is optional and is not supported on Android; Android uses the vanilla pause-menu button.
 
 ## Build
 
-The GitHub Actions workflow builds the DLL from source with .NET 6 and the SMAPI ModBuildConfig package. The installable artifact contains exactly one top-level `ArcadeAnywhere` folder with `manifest.json` and the compiled DLL inside.
+The GitHub Actions workflow builds the DLL from source with .NET 6 and the SMAPI ModBuildConfig package. The installable artifact contains exactly one top-level ArcadeAnywhere folder with manifest.json and the compiled DLL inside.
 
 ## Project
 
