@@ -12,7 +12,7 @@ namespace BentleyPlayz.ArcadeAnywhere;
 internal sealed class ModEntry : Mod
 {
     private const int PlayArcadeButtonId = 987654;
-    private ClickableTextureComponent? playArcadeButton;
+    private ClickableComponent? playArcadeButton;
 
     public override void Entry(IModHelper helper)
     {
@@ -40,30 +40,33 @@ internal sealed class ModEntry : Mod
         ClickableComponent? organizeButton = inventoryPage.organizeButton;
         ClickableComponent? trashCan = inventoryPage.trashCan;
 
-        int x = organizeButton?.bounds.X
-            ?? (inventoryPage.xPositionOnScreen + inventoryPage.width - 80);
-        int y = organizeButton is not null
-            ? organizeButton.bounds.Y + organizeButton.bounds.Height + 16
-            : inventoryPage.yPositionOnScreen + 100;
+        // Keep the arcade control away from the organize icon. Anchor it beside the
+        // lower inventory controls instead of reusing the organize button's position.
+        int buttonWidth = 132;
+        int buttonHeight = 64;
+        int x = trashCan is not null
+            ? trashCan.bounds.X - buttonWidth - 18
+            : inventoryPage.xPositionOnScreen + inventoryPage.width - buttonWidth - 24;
+        int y = trashCan?.bounds.Y
+            ?? inventoryPage.yPositionOnScreen + inventoryPage.height - buttonHeight - 24;
 
-        this.playArcadeButton = new ClickableTextureComponent(
-            name: "PlayArcade",
-            bounds: new Rectangle(x, y, 64, 64),
-            label: null,
-            hoverText: "Play Arcade",
-            texture: Game1.mouseCursors,
-            sourceRect: new Rectangle(162, 440, 16, 16),
-            scale: 4f
+        this.playArcadeButton = new ClickableComponent(
+            new Rectangle(x, y, buttonWidth, buttonHeight),
+            "PlayArcade"
         )
         {
             myID = PlayArcadeButtonId,
             upNeighborID = organizeButton?.myID ?? ClickableComponent.SNAP_AUTOMATIC,
             downNeighborID = trashCan?.myID ?? ClickableComponent.SNAP_AUTOMATIC,
             leftNeighborID = ClickableComponent.SNAP_AUTOMATIC,
-            rightNeighborID = ClickableComponent.SNAP_AUTOMATIC
+            rightNeighborID = trashCan?.myID ?? ClickableComponent.SNAP_AUTOMATIC
         };
 
         inventoryPage.allClickableComponents?.Add(this.playArcadeButton);
+        this.Monitor.Log(
+            $"Injected Play Arcade button at {x},{y} ({buttonWidth}x{buttonHeight}).",
+            LogLevel.Trace
+        );
     }
 
     private void OnRenderedActiveMenu(object? sender, RenderedActiveMenuEventArgs e)
@@ -75,11 +78,45 @@ internal sealed class ModEntry : Mod
             return;
         }
 
-        this.playArcadeButton.draw(e.SpriteBatch);
+        Rectangle bounds = this.playArcadeButton.bounds;
+        IClickableMenu.drawTextureBox(
+            e.SpriteBatch,
+            bounds.X,
+            bounds.Y,
+            bounds.Width,
+            bounds.Height,
+            Color.White
+        );
 
-        if (this.playArcadeButton.containsPoint(Game1.getMouseX(true), Game1.getMouseY(true)))
+        // A custom arcade label replaces the reused organize-items sprite entirely.
+        e.SpriteBatch.Draw(
+            Game1.staminaRect,
+            new Rectangle(bounds.X + 8, bounds.Y + 8, bounds.Width - 16, bounds.Height - 16),
+            new Color(73, 42, 112)
+        );
+
+        string label = "ARCADE";
+        Vector2 labelSize = Game1.smallFont.MeasureString(label);
+        float labelScale = System.Math.Min(1.0f, (bounds.Width - 20) / labelSize.X);
+        Vector2 labelPosition = new Vector2(
+            bounds.Center.X - (labelSize.X * labelScale / 2f),
+            bounds.Center.Y - (labelSize.Y * labelScale / 2f)
+        );
+        e.SpriteBatch.DrawString(
+            Game1.smallFont,
+            label,
+            labelPosition,
+            Color.White,
+            0f,
+            Vector2.Zero,
+            labelScale,
+            SpriteEffects.None,
+            1f
+        );
+
+        if (bounds.Contains(Game1.getMouseX(true), Game1.getMouseY(true)))
         {
-            IClickableMenu.drawHoverText(e.SpriteBatch, this.playArcadeButton.hoverText, Game1.smallFont);
+            IClickableMenu.drawHoverText(e.SpriteBatch, "Play Arcade", Game1.smallFont);
         }
 
         gameMenu.drawMouse(e.SpriteBatch);
