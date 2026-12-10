@@ -1,38 +1,77 @@
-# Arcade Anywhere
+# 🕹️ Arcade Anywhere
 
-**Arcade Anywhere** is a standalone SMAPI mod by **Bentley Playz** that puts a dedicated **ARCADE** button directly on Stardew Valley's vanilla inventory page. Select it to open a simple launcher for both of the game's original arcade minigames.
+<p align="center">
+  <img src="https://img.shields.io/badge/STARDEW%20VALLEY-ARCADE%20EXPANSION-8B5CF6?style=for-the-badge&logo=leaflet&logoColor=white" alt="Stardew Valley Arcade Anywhere" />
+  <img src="https://img.shields.io/badge/SMAPI-Mod-2EA44F?style=for-the-badge" alt="SMAPI mod" />
+  <img src="https://img.shields.io/badge/Version-1.2.7-2563EB?style=for-the-badge" alt="Version 1.2.7" />
+</p>
 
-> **An original approach:** To the author's knowledge, Arcade Anywhere is the first Stardew Valley mod to add a dedicated arcade launcher button to the vanilla inventory page and provide one place to launch both built-in arcade games. This is an author-reported first-of-its-kind claim, not an independently verified exhaustive comparison of every published mod.
+<p align="center">
+  <strong>Two classic arcade games. One convenient launcher. Right inside your inventory.</strong>
+</p>
 
-## Features
+<p align="center">
+  <a href="https://github.com/bentleyplayz59-creator/ArcadeAnywhere/releases/latest">
+    <img src="https://img.shields.io/badge/⬇%20DOWNLOAD%20ARCADE%20ANYWHERE-GET%20THE%20LATEST%20RELEASE-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="Download Arcade Anywhere from GitHub Releases" />
+  </a>
+</p>
 
-- Adds a clearly labeled **ARCADE** button to the vanilla inventory/player page.
-- Opens a separate **PLAY ARCADE** launcher.
-- Launches both vanilla arcade games:
-  - **Junimo Kart** — Progress Mode.
-  - **Journey of the Prairie King**.
-- Uses responsive button sizing so the game names fit on narrower screens.
-- Supports mouse/touch interaction and controller navigation for the inventory button.
-- Uses SMAPI events and clickable components; it does not use Harmony patches.
-- Does not replace the vanilla Options or Settings menu.
+<p align="center">
+  <a href="https://github.com/bentleyplayz59-creator/ArcadeAnywhere/releases">📦 All releases</a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/bentleyplayz59-creator/ArcadeAnywhere/issues">🐛 Report a bug</a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/bentleyplayz59-creator/ArcadeAnywhere">💻 Source code</a>
+</p>
 
-## Requirements
+---
 
-- Stardew Valley 1.6 or later.
-- SMAPI 4.1.10 or later.
+## ✨ What is Arcade Anywhere?
 
-Arcade Anywhere is standalone. You do not need another menu mod to use it.
+**Arcade Anywhere** is a standalone SMAPI mod by **Bentley Playz** that adds a dedicated purple **ARCADE** button directly to Stardew Valley's vanilla inventory/player page.
 
-## Installation
+Select the button to open a simple launcher for both of the game's original arcade minigames. No need to walk over to the saloon arcade machines first.
 
-1. Install Stardew Valley 1.6+ and SMAPI 4.1.10+.
-2. Download the **Arcade Anywhere** release archive.
-3. Extract the archive.
-4. Place the resulting `ArcadeAnywhere` folder into your Stardew Valley `Mods` folder.
-5. Confirm that `manifest.json` and `BentleyPlayz.ArcadeAnywhere.dll` are directly inside the `ArcadeAnywhere` folder.
-6. Launch the game through SMAPI.
+> 💡 **An original approach:** To the author's knowledge, Arcade Anywhere is the first Stardew Valley mod to add a dedicated arcade launcher button to the vanilla inventory page and provide one place to launch both built-in arcade games. This is an author-reported first-of-its-kind claim, not an independently verified comparison of every published mod.
 
-Your installed folder should look like this:
+## 🎮 The arcade lineup
+
+| Game | What you can launch |
+| --- | --- |
+| 🐾 **Junimo Kart** | Junimo Kart in Progress Mode |
+| 🤠 **Journey of the Prairie King** | The classic Prairie King arcade game |
+
+## 🌟 Features
+
+- 🟣 Adds a clearly labeled **ARCADE** button to the vanilla inventory/player page.
+- 🕹️ Opens a dedicated **PLAY ARCADE** launcher.
+- 🎯 Provides access to both built-in arcade games.
+- 📱 Supports mouse and touch interaction.
+- 🎮 Supports controller navigation for the inventory button.
+- ↔️ Resizes launcher buttons so game names fit narrower screens.
+- 🧩 Uses SMAPI events and clickable components; **Harmony patches are not used**.
+- 🪶 Does not replace the vanilla Options or Settings menu.
+
+## 📥 Download
+
+**Get the mod from the repository's GitHub Releases tab.** The latest version is always available here:
+
+<p align="center">
+  <a href="https://github.com/bentleyplayz59-creator/ArcadeAnywhere/releases/latest">
+    <img src="https://img.shields.io/badge/OPEN%20LATEST%20RELEASE-DOWNLOAD%20ZIP-16A34A?style=for-the-badge&logo=github&logoColor=white" alt="Open latest release and download ZIP" />
+  </a>
+</p>
+
+1. Open the [Releases page](https://github.com/bentleyplayz59-creator/ArcadeAnywhere/releases).
+2. Select the latest version.
+3. Under **Assets**, download `ArcadeAnywhere-x.x.x.zip`.
+4. Extract the ZIP. It contains an `ArcadeAnywhere` folder.
+5. Place that folder directly inside your Stardew Valley `Mods` folder.
+6. Start the game through SMAPI.
+
+### 📂 Correct folder structure
+
+After extracting, make sure the files look like this:
 
 ```text
 Stardew Valley/
@@ -42,47 +81,63 @@ Stardew Valley/
         └── BentleyPlayz.ArcadeAnywhere.dll
 ```
 
-Do not place the ZIP itself in `Mods`, and do not put the DLL loose in the `Mods` directory.
+Do not put the ZIP itself in `Mods`, and do not place the DLL loose in the `Mods` directory.
 
-### Android
+### 📱 Android installation
 
-On Android, install the extracted `ArcadeAnywhere` folder in the SMAPI Mods directory used by your Stardew Valley installation. The folder must have the same structure shown above.
+On Android, extract the downloaded ZIP and copy the complete `ArcadeAnywhere` folder into the SMAPI Mods directory used by your Stardew Valley installation. Keep the folder structure shown above.
 
-## How to use
+## 🕹️ How to play
 
-1. Load a save file.
+1. Load your save.
 2. Open the regular in-game menu and select the **inventory/player** tab.
 3. Find the purple **ARCADE** button near the inventory controls.
-4. Select **ARCADE** to open the game launcher.
+4. Select **ARCADE** to open the launcher.
 5. Choose **Junimo Kart** or **Journey of the Prairie King**.
 
-The arcade games are part of Stardew Valley itself; this mod provides a convenient launcher for them.
+The arcade games are included in Stardew Valley itself. This mod provides a convenient launcher for them.
 
-## Compatibility
+## 🧩 Compatibility
 
-- **Better Game Menu** — listed as a known compatible optional menu mod. It is not a requirement; Arcade Anywhere adds its own button to the vanilla inventory page and does not need Better Game Menu to function.
-- **Harmony** — not required.
-- Other mods that heavily alter the vanilla inventory page may affect where custom inventory controls appear.
+| Mod / component | Status |
+| --- | --- |
+| **SMAPI** | Required |
+| **Better Game Menu** | Known compatible optional mod; not required |
+| **Harmony** | Not required |
+| Other inventory-menu mods | May affect custom button placement |
 
-If you encounter a conflict, include your SMAPI log when reporting it.
+Arcade Anywhere adds its own button to the vanilla inventory page. It does not depend on Better Game Menu.
 
-## Troubleshooting
+## 🔧 Troubleshooting
 
-- **The ARCADE button is missing:** Check that the mod folder is directly inside `Mods`, that both required files are present, and that SMAPI loaded the mod successfully.
-- **The button appears but does not open the launcher:** Update to the latest release and attach a SMAPI log to a bug report. Include your platform and input method (mouse, touch, or controller).
-- **A game does not launch:** Load a save first. The mod does not launch an arcade minigame while another minigame or an in-game event is active.
+- **ARCADE button is missing:** Check that the `ArcadeAnywhere` folder is directly inside `Mods`, both required files are present, and SMAPI loaded the mod.
+- **The launcher does not open:** Install the latest release and include your SMAPI log when reporting the issue.
+- **A game does not launch:** Load a save first and make sure another minigame or in-game event is not already active.
 
-## For players and contributors
+When reporting a problem, include your platform, Stardew Valley version, SMAPI version, and [SMAPI log](https://smapi.io/log).
 
-- **Mod ID:** `BentleyPlayz.ArcadeAnywhere`
-- **Author:** Bentley Playz
-- **Current project version:** 1.2.7
-- **Source code:** https://github.com/bentleyplayz59-creator/ArcadeAnywhere
+## 📋 Project information
 
-Bug reports and compatibility feedback are welcome. Please include your SMAPI log and the version of Stardew Valley and SMAPI you're using.
+| Detail | Value |
+| --- | --- |
+| **Mod name** | Arcade Anywhere |
+| **Mod ID** | `BentleyPlayz.ArcadeAnywhere` |
+| **Author** | Bentley Playz |
+| **Current version** | `1.2.7` |
+| **Game requirement** | Stardew Valley 1.6+ |
+| **Mod loader** | SMAPI 4.1.10+ |
+| **License** | See repository files |
 
-## Build and packaging
+## 🛠️ Build and packaging
 
-GitHub Actions builds the mod from source using .NET 6 and the SMAPI ModBuildConfig package.
+GitHub Actions builds the mod from source using .NET 6 and the SMAPI ModBuildConfig package. Version tags (`v*`) automatically publish a GitHub Release.
 
-The workflow stages the installable mod at `_artifact/ArcadeAnywhere/` and uploads the staging directory. The downloaded artifact should contain one top-level `ArcadeAnywhere/` folder with `manifest.json` and the compiled DLL inside. The workflow does not manually ZIP the folder, avoiding an extra nested archive layer.
+The release ZIP is packaged with exactly one top-level `ArcadeAnywhere/` folder containing `manifest.json` and the compiled DLL.
+
+---
+
+<p align="center">
+  <strong>Made for the Stardew Valley community by Bentley Playz 💜</strong>
+  <br />
+  <a href="https://github.com/bentleyplayz59-creator/ArcadeAnywhere/releases/latest">⬇ Download the latest version</a>
+</p>
