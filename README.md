@@ -32,7 +32,7 @@
 
 Select the button to open a simple launcher for both of the game's original arcade minigames. No need to walk over to the saloon arcade machines first.
 
-> 💡 **An original approach:** To the author's knowledge, Arcade Anywhere is the first Stardew Valley mod to add a dedicated arcade launcher button to the vanilla inventory page and provide one place to launch both built-in arcade games. This is an author-reported first-of-its-kind claim, not an independently verified comparison of every published mod.
+> 🏆 **A distinctive first:** A review of publicly indexed Stardew Valley mods found no earlier mod matching this exact combination: a dedicated launcher button on the vanilla inventory/player page that opens both built-in arcade minigames. Other mods offer access to both games through different interfaces—for example, [Stardew Games Menu](https://www.nexusmods.com/stardewvalley/mods/41623) adds a button to the **title menu**, while [Meanwhile](https://www.nexusmods.com/stardewvalley/mods/53290) adds game buttons to the **multiplayer waiting screen**. Arcade Anywhere's distinction is bringing that two-game launcher directly into the in-game inventory page. This claim is based on the public mod listings reviewed, not a guarantee that no obscure, unpublished, or unindexed project exists.
 
 ## 🎮 The arcade lineup
 
